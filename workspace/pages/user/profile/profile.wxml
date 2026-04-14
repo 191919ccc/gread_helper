@@ -1,0 +1,74 @@
+<!-- profile.wxml -->
+<view class="page">
+
+<!-- 顶部用户信息 -->
+<view class="hero">
+  <view class="hero-bg"></view>
+  <view class="user-block">
+    <view class="avatar-circle">
+      <text class="avatar-text">{{userInfo.userName ? userInfo.userName[0] : '我'}}</text>
+    </view>
+    <text class="user-name">{{userInfo.userName || '未知用户'}}</text>
+    <text class="user-account">@{{userInfo.userAccount || '--'}}</text>
+    <view class="user-role-tag">
+      <text>{{userInfo.userRole === 1 ? '👨‍🏫 教师' : userInfo.userRole === 2 ? '👑 管理员' : '🎓 学生'}}</text>
+    </view>
+  </view>
+</view>
+
+<!-- 信息卡片 -->
+<view class="info-card card">
+  <view class="info-row" wx:if="{{userInfo.userPhone}}">
+    <text class="info-icon">📱</text>
+    <text class="info-label">手机号</text>
+    <text class="info-value">{{userInfo.userPhone}}</text>
+  </view>
+  <view class="info-divider" wx:if="{{userInfo.userPhone}}"></view>
+  <view class="info-row" wx:if="{{userInfo.userEmail}}">
+    <text class="info-icon">📧</text>
+    <text class="info-label">邮箱</text>
+    <text class="info-value">{{userInfo.userEmail || '未设置'}}</text>
+  </view>
+  <view class="info-divider" wx:if="{{userInfo.userEmail}}"></view>
+  <view class="info-row">
+    <text class="info-icon">📌</text>
+    <text class="info-label">当前阶段</text>
+    <text class="info-value tag tag-blue">阶段 {{userInfo.stageId || '--'}}</text>
+  </view>
+</view>
+
+<!-- 菜单列表 -->
+<view class="menu-card card">
+  <view class="menu-item" bindtap="navigateToChangePassword">
+    <view class="menu-left">
+      <view class="menu-icon-wrap" style="background:#eff6ff">
+        <text class="menu-icon">🔐</text>
+      </view>
+      <text class="menu-text">修改密码</text>
+    </view>
+    <text class="menu-arrow">›</text>
+  </view>
+
+  <view class="menu-divider"></view>
+
+  <view class="menu-item">
+    <view class="menu-left">
+      <view class="menu-icon-wrap" style="background:#f0fdf4">
+        <text class="menu-icon">📋</text>
+      </view>
+      <text class="menu-text">关于毕设助手</text>
+    </view>
+    <text class="menu-arrow">›</text>
+  </view>
+</view>
+
+<!-- 退出按钮 -->
+<view class="logout-wrap">
+  <button class="btn-danger" bindtap="handleLogout">退出登录</button>
+</view>
+
+<view class="version-text">
+  <text>毕设助手 v1.0.0 · 重庆财经学院</text>
+</view>
+
+</view>

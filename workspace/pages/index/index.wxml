@@ -1,0 +1,318 @@
+<scroll-view class="page" scroll-y>
+  <view class="wrap">
+    <view class="welcome card">
+      <view class="welcome-bg b1"></view>
+      <view class="welcome-bg b2"></view>
+      <view class="welcome-inner">
+        <view class="welcome-text">
+          <text class="welcome-title">欢迎回来，{{userInfo.userName || roleLabel}}！</text>
+          <text class="welcome-sub">当前角色：{{roleLabel}}</text>
+        </view>
+        <view class="avatar">
+          <text class="avatar-text">{{userInfo.userName ? userInfo.userName[0] : '我'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <block wx:if="{{isStudent}}">
+      <view class="overall card">
+        <view class="overall-head">
+          <text class="overall-title">总体进度</text>
+          <text class="overall-deadline" wx:if="{{stageDeadline}}">预计完成时间：{{stageDeadline}}</text>
+        </view>
+        <view class="bar">
+          <view class="bar-fill" style="width:{{progress}}%"></view>
+        </view>
+      <view class="overall-meta">
+        <text class="overall-meta-left">已完成 {{completedTasks}} / {{totalTasks}} 个当前阶段任务</text>
+        <text class="overall-meta-right">{{progress}}%</text>
+      </view>
+      </view>
+
+      <scroll-view class="tabs" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="tabs-inner">
+          <view
+            class="tab {{activeTab === index ? 'active' : ''}}"
+            wx:for="{{stages}}"
+            wx:key="stageId"
+            data-idx="{{index}}"
+            bindtap="setTab"
+          >
+            {{item.stageName}}
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="stage card">
+        <view class="stage-head">
+          <text class="stage-title">{{stageName || '任务书阶段'}}</text>
+          <view class="stage-badge {{progress === 100 ? 'done' : 'running'}}">
+            <text class="stage-badge-text">{{progress === 100 ? '已完成' : '进行中'}}</text>
+          </view>
+        </view>
+        <view class="stage-time">
+          <text class="stage-time-text" wx:if="{{stageDeadline}}">截止时间：{{stageDeadline}}</text>
+        </view>
+
+        <view class="stage-section">
+          <text class="stage-section-title">阶段任务</text>
+          <view class="empty card-lite" wx:if="{{taskList.length === 0}}">
+            <text class="empty-text">暂无任务，请等待教师分配</text>
+          </view>
+
+          <!-- ✅ 新增 bindtap 和 data-item，支持勾选交互 -->
+          <view class="task" wx:for="{{taskList}}" wx:key="taskId">
+            <view class="task-left">
+              <view
+                class="check {{item.completed === 1 ? 'checked' : ''}}"
+                data-item="{{item}}"
+                bindtap="toggleTask"
+              >
+                <text class="check-icon" wx:if="{{item.completed === 1}}">✓</text>
+              </view>
+            </view>
+            <view class="task-main">
+              <text class="task-name">{{item.taskTitle}}</text>
+              <text class="task-desc" wx:if="{{item.taskDesc}}">{{item.taskDesc}}</text>
+            </view>
+            <view class="task-right">
+              <text class="tag {{item.completed === 1 ? 'tag-green' : 'tag-blue'}}">
+                {{item.completed === 1 ? '已完成' : '未完成'}}
+              </text>
+            </view>
+          </view>
+        </view>
+
+        <view class="stage-section" wx:if="{{attachmentList.length > 0}}">
+          <text class="stage-section-title">相关文件</text>
+          <view class="file" wx:for="{{attachmentList}}" wx:key="attachmentId">
+            <view class="file-icon">文</view>
+            <view class="file-main">
+              <text class="file-name">{{item.attachmentName}}</text>
+              <text class="file-meta">{{item.attachmentType}} · {{item.attachmentSize}}</text>
+            </view>
+            <view class="file-right">
+              <view class="file-btn file-btn-ghost" data-item="{{item}}" bindtap="previewAttachment">查看</view>
+              <view class="file-btn file-btn-primary" data-item="{{item}}" bindtap="downloadAttachment">下载</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="card" style="padding:20rpx;margin-bottom:18rpx;" wx:if="{{false}}">
+        <text class="stage-section-title">报告提交</text>
+        <text class="task-desc" wx:if="{{uploadedAttachment}}">当前文件：{{uploadedAttachment.attachmentName}}</text>
+        <text class="task-desc" wx:else>当前未选择文件，请先上传</text>
+        <view style="display:flex;gap:12rpx;margin-top:14rpx;">
+          <button class="btn-main" bindtap="chooseAndUploadFile" style="flex:1;">上传文件</button>
+          <button class="btn-main tool-primary" bindtap="startEvaluation" disabled="{{!uploadedAttachment || isEvaluating}}" loading="{{isEvaluating}}" style="flex:1;">AI 批阅</button>
+        </view>
+        <button class="btn-main" bindtap="submitReportOnly" disabled="{{!uploadedAttachment || isEvaluating}}" style="margin-top:12rpx;">提交给老师（不进行AI评分）</button>
+      </view>
+
+      <view class="tools card" wx:if="{{true}}">
+        <text class="tools-title">AI助手工具</text>
+        <view class="tool">
+          <view class="tool-main">
+            <text class="tool-name">AI 智能批阅</text>
+            <text class="tool-desc">上传文档后生成批阅建议与得分</text>
+          </view>
+          <view class="tool-btn" bindtap="chooseAndUploadFile">上传</view>
+        </view>
+
+        <view class="upload card-lite" bindtap="chooseAndUploadFile" wx:if="{{false}}">
+          <text class="upload-title">{{uploadedAttachment ? uploadedAttachment.attachmentName : '点击上传文档'}}</text>
+          <text class="upload-sub">支持 docx · pdf · txt</text>
+        </view>
+
+        <button
+          class="btn-main tool-primary"
+          bindtap="startEvaluation"
+          disabled="{{!uploadedAttachment || isEvaluating}}"
+          loading="{{isEvaluating}}"
+        >
+          {{isEvaluating ? 'AI 批阅中...' : '开始 AI 批阅'}}
+        </button>
+        <button
+          class="btn-main"
+          bindtap="submitReportOnly"
+          disabled="{{!uploadedAttachment || isEvaluating}}"
+          style="margin-top:12rpx;display:none;"
+        >
+          仅提交报告（不进行AI评分）
+        </button>
+
+        <view class="result card-lite" wx:if="{{evaluationResult}}">
+          <view class="result-head">
+            <text class="result-title">批阅结果</text>
+            <text class="result-score">得分：{{evaluationResult.score}}</text>
+          </view>
+          <view class="divider"></view>
+          <text class="result-text">评语：{{evaluationResult.comment}}</text>
+        </view>
+      </view>
+    </block>
+
+    <block wx:if="{{isTeacher}}">
+      <view class="panel card">
+        <view class="panel-head">
+          <text class="panel-title">学生管理</text>
+          <button class="btn-mini" bindtap="openAddStudentForm">新增学生</button>
+        </view>
+        <text class="panel-sub">仅显示和管理你指导的学生</text>
+      </view>
+
+      <view class="form card" wx:if="{{showStudentForm}}">
+        <text class="stage-section-title">{{editingStudentId ? '编辑学生' : '新增学生'}}</text>
+        <input class="input" placeholder="学生姓名" value="{{studentForm.userName}}" data-field="userName" bindinput="onStudentFormInput" />
+        <input class="input" placeholder="学生账号" value="{{studentForm.userAccount}}" data-field="userAccount" bindinput="onStudentFormInput" disabled="{{editingStudentId ? true : false}}" />
+        <input class="input" placeholder="手机号" value="{{studentForm.userPhone}}" data-field="userPhone" bindinput="onStudentFormInput" />
+        <input class="input" placeholder="邮箱" value="{{studentForm.userEmail}}" data-field="userEmail" bindinput="onStudentFormInput" />
+        <input class="input" placeholder="当前阶段ID（可选）" value="{{studentForm.stageId}}" data-field="stageId" bindinput="onStudentFormInput" type="number" />
+        <view class="form-actions">
+          <button class="btn-cancel" bindtap="cancelStudentForm">取消</button>
+          <button class="btn-save" bindtap="submitStudentForm">{{editingStudentId ? '保存修改' : '确认新增'}}</button>
+        </view>
+      </view>
+
+      <view class="empty card-lite" wx:if="{{!loadingStudents && teacherStudents.length === 0}}">
+        <text class="empty-text">暂无学生，点击"新增学生"开始创建</text>
+      </view>
+
+      <view class="task card" wx:for="{{teacherStudents}}" wx:key="userId">
+        <view class="task-main">
+          <text class="task-name">{{item.userName}}（{{item.userAccount}}）</text>
+          <text class="task-desc">手机号：{{item.userPhone || '未填写'}} · 邮箱：{{item.userEmail || '未填写'}}</text>
+          <text class="task-desc">当前阶段：{{item.stageId || '--'}}</text>
+          <text class="task-desc">总进度：{{item.completedTasks || 0}} / {{item.totalTasks || 0}}（{{item.progress || 0}}%）</text>
+          <text class="task-desc">当前阶段评分：{{item.currentStageScore === null || item.currentStageScore === undefined ? '--' : item.currentStageScore}}</text>
+        </view>
+        <view class="op-group">
+          <text class="op-link" data-item="{{item}}" bindtap="viewStudentReport">查看报告</text>
+          <text class="op-link" data-item="{{item}}" bindtap="openTeacherReviewForm">评分</text>
+          <text class="op-link" data-item="{{item}}" bindtap="openEditStudentForm">编辑</text>
+          <text class="op-link danger" data-id="{{item.userId}}" bindtap="deleteStudent">删除</text>
+        </view>
+      </view>
+
+      <view class="form card" wx:if="{{showTeacherReviewForm}}">
+        <text class="stage-section-title">教师过程文档评价</text>
+        <text class="task-desc">学生：{{teacherReviewForm.studentName}}（ID: {{teacherReviewForm.studentId}}）</text>
+        <text class="task-desc">阶段：{{teacherReviewForm.stageId}}</text>
+        <text class="op-link" bindtap="previewTeacherSubmission">查看当前提交文档</text>
+        <input class="input" type="number" placeholder="评分(0-100)" value="{{teacherReviewForm.score}}" data-field="score" bindinput="onTeacherReviewInput" />
+        <textarea class="input" style="height:160rpx;padding:16rpx;" placeholder="输入教师评语" value="{{teacherReviewForm.teacherFeedback}}" data-field="teacherFeedback" bindinput="onTeacherReviewInput"></textarea>
+        <view class="form-actions">
+          <button class="btn-cancel" bindtap="closeTeacherReviewForm">取消</button>
+          <button class="btn-save" bindtap="submitTeacherReview">提交评分</button>
+        </view>
+      </view>
+
+      <view class="panel card">
+        <view class="panel-head">
+          <text class="panel-title">阶段模板管理</text>
+          <button class="btn-mini" bindtap="uploadStageTemplate">上传模板</button>
+        </view>
+        <picker mode="selector" range="{{templateStages}}" range-key="stageName" bindchange="onTemplateStageChange">
+          <view class="input" style="line-height:74rpx;">当前阶段：{{templateStageId || '--'}}</view>
+        </picker>
+        <view class="empty card-lite" wx:if="{{templateList.length === 0}}">
+          <text class="empty-text">该阶段暂无模板</text>
+        </view>
+        <view class="file" wx:for="{{templateList}}" wx:key="attachmentId" style="margin-top:12rpx;">
+          <view class="file-icon">文</view>
+          <view class="file-main">
+            <text class="file-name">{{item.attachmentName}}</text>
+            <text class="file-meta">{{item.attachmentType}} · {{item.attachmentSize}}</text>
+          </view>
+          <view class="op-group">
+            <text class="op-link" data-item="{{item}}" bindtap="previewAttachment">查看</text>
+            <text class="op-link danger" data-id="{{item.attachmentId}}" bindtap="deleteTemplate">删除</text>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <block wx:if="{{isAdmin}}">
+      <view class="panel card">
+        <view class="panel-head">
+          <text class="panel-title">系统管理总览</text>
+          <button class="btn-mini" bindtap="openAddAdminUserForm">新增用户</button>
+        </view>
+        <text class="panel-sub">管理员视角展示全局用户分布（学生/教师/管理员）</text>
+      </view>
+
+      <view class="form card" wx:if="{{showAdminForm}}">
+        <text class="stage-section-title">{{editingAdminUserId ? '编辑用户' : '新增用户'}}</text>
+        <input class="input" placeholder="用户名" value="{{adminForm.userName}}" data-field="userName" bindinput="onAdminFormInput" />
+        <input class="input" placeholder="账号" value="{{adminForm.userAccount}}" data-field="userAccount" bindinput="onAdminFormInput" disabled="{{editingAdminUserId ? true : false}}" />
+        <input class="input" placeholder="角色(0学生/1教师/2管理员)" value="{{adminForm.userRole}}" data-field="userRole" bindinput="onAdminFormInput" type="number" />
+        <input class="input" placeholder="阶段ID(可选)" value="{{adminForm.stageId}}" data-field="stageId" bindinput="onAdminFormInput" type="number" />
+        <input class="input" placeholder="指导教师ID(学生可填)" value="{{adminForm.teacherId}}" data-field="teacherId" bindinput="onAdminFormInput" type="number" />
+        <input class="input" placeholder="手机号" value="{{adminForm.userPhone}}" data-field="userPhone" bindinput="onAdminFormInput" />
+        <input class="input" placeholder="邮箱" value="{{adminForm.userEmail}}" data-field="userEmail" bindinput="onAdminFormInput" />
+        <view class="form-actions">
+          <button class="btn-cancel" bindtap="cancelAdminForm">取消</button>
+          <button class="btn-save" bindtap="submitAdminForm">{{editingAdminUserId ? '保存修改' : '确认新增'}}</button>
+        </view>
+      </view>
+
+      <view class="admin-stats card">
+        <view class="stat-item">
+          <text class="stat-num">{{adminStats.total}}</text>
+          <text class="stat-label">总用户</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-num">{{adminStats.student}}</text>
+          <text class="stat-label">学生</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-num">{{adminStats.teacher}}</text>
+          <text class="stat-label">教师</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-num">{{adminStats.admin}}</text>
+          <text class="stat-label">管理员</text>
+        </view>
+      </view>
+
+      <view class="task card" wx:for="{{adminUsers}}" wx:key="userId">
+        <view class="task-main">
+          <text class="task-name">{{item.userName}}（{{item.userAccount}}）</text>
+          <text class="task-desc">角色：{{item.userRole === 1 ? '教师' : item.userRole === 2 ? '管理员' : '学生'}} · 阶段：{{item.stageId || '--'}}</text>
+          <text class="task-desc">电话：{{item.userPhone || '未填写'}} · 邮箱：{{item.userEmail || '未填写'}}</text>
+        </view>
+        <view class="op-group">
+          <text class="op-link" data-item="{{item}}" bindtap="openEditAdminUserForm">编辑</text>
+          <text class="op-link danger" data-id="{{item.userId}}" bindtap="deleteAdminUser">删除</text>
+        </view>
+      </view>
+
+      <view class="panel card">
+        <view class="panel-head">
+          <text class="panel-title">阶段模板管理</text>
+          <button class="btn-mini" bindtap="uploadStageTemplate">上传模板</button>
+        </view>
+        <picker mode="selector" range="{{templateStages}}" range-key="stageName" bindchange="onTemplateStageChange">
+          <view class="input" style="line-height:74rpx;">当前阶段：{{templateStageId || '--'}}</view>
+        </picker>
+        <view class="empty card-lite" wx:if="{{templateList.length === 0}}">
+          <text class="empty-text">该阶段暂无模板</text>
+        </view>
+        <view class="file" wx:for="{{templateList}}" wx:key="attachmentId" style="margin-top:12rpx;">
+          <view class="file-icon">文</view>
+          <view class="file-main">
+            <text class="file-name">{{item.attachmentName}}</text>
+            <text class="file-meta">{{item.attachmentType}} · {{item.attachmentSize}}</text>
+          </view>
+          <view class="op-group">
+            <text class="op-link" data-item="{{item}}" bindtap="previewAttachment">查看</text>
+            <text class="op-link danger" data-id="{{item.attachmentId}}" bindtap="deleteTemplate">删除</text>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view style="height:40rpx"></view>
+  </view>
+</scroll-view>

@@ -1,0 +1,143 @@
+/* ===== 全局样式 app.wxss ===== */
+/* 主题色系：深蓝学术风 */
+
+page {
+  background: #eef2ff;
+  font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  color: #1e293b;
+  font-size: 28rpx;
+}
+
+/* ---- 通用卡片 ---- */
+.card {
+  background: #ffffff;
+  border-radius: 28rpx;
+  box-shadow: 0 4rpx 24rpx rgba(37, 99, 235, 0.08);
+  overflow: hidden;
+}
+
+/* ---- 主按钮 ---- */
+.btn-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 96rpx;
+  background: linear-gradient(135deg, #2563eb 0%, #4f8ef7 100%);
+  color: #ffffff;
+  font-size: 30rpx;
+  font-weight: 600;
+  border-radius: 48rpx;
+  border: none;
+  letter-spacing: 4rpx;
+  box-shadow: 0 12rpx 30rpx rgba(37, 99, 235, 0.30);
+}
+
+.btn-main::after {
+  border: none;
+}
+
+.btn-main[disabled] {
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+/* ---- 次要按钮 ---- */
+.btn-ghost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 88rpx;
+  background: transparent;
+  color: #2563eb;
+  font-size: 28rpx;
+  font-weight: 500;
+  border-radius: 44rpx;
+  border: 2rpx solid #c7d7fd;
+  letter-spacing: 2rpx;
+}
+
+.btn-ghost::after {
+  border: none;
+}
+
+/* ---- 警告按钮 ---- */
+.btn-danger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 88rpx;
+  background: #fff0f0;
+  color: #ef4444;
+  font-size: 28rpx;
+  font-weight: 600;
+  border-radius: 44rpx;
+  border: none;
+}
+
+.btn-danger::after {
+  border: none;
+}
+
+/* ---- 表单输入 ---- */
+.form-field {
+  background: #f8faff;
+  border-radius: 20rpx;
+  padding: 28rpx 32rpx;
+  margin-bottom: 24rpx;
+  border: 2rpx solid transparent;
+  transition: border-color 0.2s;
+}
+
+.form-field-label {
+  font-size: 24rpx;
+  color: #64748b;
+  font-weight: 500;
+  margin-bottom: 12rpx;
+  display: block;
+  letter-spacing: 1rpx;
+}
+
+.form-field-input {
+  width: 100%;
+  font-size: 30rpx;
+  color: #1e293b;
+  background: transparent;
+  border: none;
+  height: 56rpx;
+  box-sizing: border-box;
+}
+
+/* ---- 分隔线 ---- */
+.divider {
+  height: 1rpx;
+  background: #e2e8f0;
+  margin: 32rpx 0;
+}
+
+/* ---- 标签 ---- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 20rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+}
+
+.tag-blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.tag-green {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.tag-orange {
+  background: #fff7ed;
+  color: #c2410c;
+}

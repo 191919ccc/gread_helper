@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能文档与论文评分助手</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .chat-container {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .message {
+            margin-bottom: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            max-width: 80%;
+        }
+        .user-message {
+            background-color: #007bff;
+            color: white;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+        .agent-message {
+            background-color: #e9ecef;
+            color: #333;
+            align-self: flex-start;
+        }
+        .context-box {
+            background-color: #f1f3f5;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+        .file-upload-area {
+            border: 2px dashed #ced4da;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+        .file-upload-area:hover {
+            border-color: #007bff;
+            background-color: #e7f3ff;
+            background: linear-gradient(135deg, #e7f3ff 0%, #d4e6ff 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.15);
+        }
+        .file-upload-area.dragover {
+            border-color: #28a745;
+            background-color: #d4edda;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        }
+        .file-type-icons {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+        .file-type-icons i {
+            margin: 0 0.5rem;
+            transition: transform 0.2s ease;
+        }
+        .file-upload-area:hover .file-type-icons i {
+            transform: scale(1.1);
+        }
+        .file-type-category {
+            margin: 0.25rem 0;
+            font-size: 0.9rem;
+        }
+        .file-type-category span {
+            display: inline-block;
+            margin: 0 0.25rem;
+            padding: 0.125rem 0.5rem;
+            background-color: rgba(0, 123, 255, 0.1);
+            border-radius: 0.25rem;
+            font-size: 0.8rem;
+        }
+        .document-type {
+            color: #17a2b8;
+        }
+        .image-type {
+            color: #28a745;
+        }
+        .audio-type {
+            color: #ffc107;
+        }
+        .video-type {
+            color: #dc3545;
+        }
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0,0,0,.1);
+            border-radius: 50%;
+            border-top-color: #007bff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0 text-center">大模型智能文档处理与毕业论文评分系统</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- 综合文件上传与评分区域 -->
+                        <div class="mb-4">
+                            <div class="card border-primary">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0">综合文件上传与评分</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="text-muted mb-3">支持多模态文件上传（文档、图像、音频、视频），并可为毕业论文提供专业评分。</p>
+                                    <p class="text-muted mb-4">论文评分标准：学术价值（30%）、理论基础（25%）、研究方法（20%）、研究结果（15%）、论文结构（10%）</p>
+                                    
+                                    <div id="fileUploadArea" class="file-upload-area">
+                                        <i class="fa fa-cloud-upload fa-3x mb-3" style="color: #007bff;"></i>
+                                        <div class="file-type-icons">
+                                            <i class="fa fa-file-text-o text-info" title="文档类型"></i>
+                                            <i class="fa fa-file-image-o text-success" title="图像类型"></i>
+                                            <i class="fa fa-file-audio-o text-warning" title="音频类型"></i>
+                                            <i class="fa fa-file-video-o text-danger" title="视频类型"></i>
+                                        </div>
+                                        <p class="mb-3">点击或拖拽文件到此处上传</p>
+                                        <div class="text-muted">
+                                            <div class="file-type-category">
+                                                <strong class="document-type">文档：</strong>
+                                                <span class="document-type">PDF</span>
+                                                <span class="document-type">DOCX</span>
+                                                  <span class="document-type">DOC</span>
+                                                <span class="document-type">TXT</span>
+                                                <span class="document-type">Excel</span>
+                                            </div>
+                                            <div class="file-type-category">
+                                                <strong class="image-type">图像：</strong>
+                                                <span class="image-type">JPG</span>
+                                                <span class="image-type">PNG</span>
+                                                <span class="image-type">GIF</span>
+                                                <span class="image-type">BMP</span>
+                                            </div>
+                                            <div class="file-type-category">
+                                                <strong class="audio-type">音频：</strong>
+                                                <span class="audio-type">MP3</span>
+                                                <span class="audio-type">WAV</span>
+                                                <span class="audio-type">OGG</span>
+                                                <span class="audio-type">FLAC</span>
+                                                <span class="audio-type">AAC</span>
+                                            </div>
+                                            <div class="file-type-category">
+                                                <strong class="video-type">视频：</strong>
+                                                <span class="video-type">MP4</span>
+                                                <span class="video-type">AVI</span>
+                                                <span class="video-type">MOV</span>
+                                                <span class="video-type">WMV</span>
+                                                <span class="video-type">FLV</span>
+                                            </div>
+                                        </div>
+                                        <input type="file" id="fileInput" style="display: none;" accept=".pdf,.docx,.doc,.txt,.xlsx,.xls,.jpg,.jpeg,.png,.gif,.bmp,.mp3,.wav,.ogg,.flac,.aac,.mp4,.avi,.mov,.wmv,.flv">
+                                    </div>
+                                    
+                                    <div id="uploadStatus" class="mt-2"></div>
+                                    <div id="selectedFile" class="mt-2"></div>
+                                    <!-- 手动评分按钮 -->
+                                    <div class="mt-4">
+                                        <button id="manualEvaluateBtn" class="btn btn-outline-primary">
+                                            <i class="fa fa-graduation-cap"></i> 手动评分论文
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- 自动检测评分选项 -->
+                                    <div id="paperEvaluationSection" class="mt-4" style="display: none;">
+                                        <div class="card border-info">
+                                            <div class="card-header bg-info text-white">
+                                                <h6 class="mb-0">毕业论文评分</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <p class="mb-3">检测到您上传的文件可能是毕业论文，是否需要进行评分？</p>
+                                                <button id="evaluatePaperBtn" class="btn btn-primary me-2">开始评分</button>
+                                                <button id="cancelEvaluateBtn" class="btn btn-secondary">取消</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="paperUploadStatus" class="mt-2"></div>
+                                    <div id="paperEvaluationResult" class="mt-4"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 已上传文档列表 -->
+                        <div class="mb-4">
+                            <h5>已上传文档</h5>
+                            <div id="documentList" class="list-group"></div>
+                        </div>
+
+                        <!-- 聊天区域 -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5>聊天</h5>
+                                <div>
+                                    <label for="modelSelect" class="form-label me-2">模型：</label>
+                                    <select id="modelSelect" class="form-select form-select-sm" style="width: auto; display: inline-block;">
+                                        <option value="llama2">llama2</option>
+                                        <option value="mistral">mistral</option>
+                                        <option value="phi">phi</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="chatMessages" class="chat-container d-flex flex-column mb-3 p-3 border rounded"></div>
+                            
+                            <!-- 输入区域 -->
+                            <div class="input-group">
+                                <input type="text" id="chatInput" class="form-control" placeholder="请输入您的问题...">
+                                <button id="sendBtn" class="btn btn-primary">
+                                    <i class="fa fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 搜索结果区域 -->
+                        <div id="searchResults" class="mt-4"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 文件上传功能
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadStatus = document.getElementById('uploadStatus');
+        
+        // 点击上传区域触发文件选择
+        fileUploadArea.addEventListener('click', () => fileInput.click());
+        
+        // 拖拽功能
+        fileUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.add('dragover');
+        });
+        
+        fileUploadArea.addEventListener('dragleave', () => {
+            fileUploadArea.classList.remove('dragover');
+        });
+        
+        fileUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                uploadFile();
+            }
+        });
+        
+        // 文件选择后显示文件名并准备上传
+        fileInput.addEventListener('change', function() {
+            const selectedFileDiv = document.getElementById('selectedFile');
+            if (this.files.length > 0) {
+                const file = this.files[0];
+                selectedFileDiv.innerHTML = `
+                    <div class="alert alert-info alert-dismissible fade show" role="alert">
+                        <i class="fa fa-file-${getDocumentIcon(file.name.split('.').pop())} me-2"></i>
+                        <strong>已选择文件：</strong>${file.name}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" onclick="clearFileSelection()"></button>
+                    </div>
+                `;
+            } else {
+                selectedFileDiv.innerHTML = '';
+            }
+            uploadFile();
+        });
+        
+        // 清除文件选择
+        function clearFileSelection() {
+            document.getElementById('fileInput').value = '';
+            document.getElementById('selectedFile').innerHTML = '';
+            hideThesisEvaluationOption();
+        }
+
+        // 毕业论文评分功能
+        const paperUploadStatus = document.getElementById('paperUploadStatus');
+        const paperEvaluationResult = document.getElementById('paperEvaluationResult');
+        const paperEvaluationSection = document.getElementById('paperEvaluationSection');
+        const evaluatePaperBtn = document.getElementById('evaluatePaperBtn');
+        const cancelEvaluateBtn = document.getElementById('cancelEvaluateBtn');
+        const manualEvaluateBtn = document.getElementById('manualEvaluateBtn');
+        
+        // 全局变量保存当前上传的文件信息
+        let currentUploadedFile = null;
+        
+        // 上传论文进行评分
+        function uploadPaperForEvaluation(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            paperUploadStatus.innerHTML = `
+                <div class="alert alert-info">
+                    <span class="spinner"></span> 正在上传论文并进行评分分析...
+                </div>
+            `;
+            
+            fetch('/api/evaluate/paper', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    paperUploadStatus.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                    paperEvaluationResult.innerHTML = '';
+                } else {
+                    paperUploadStatus.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+                    displayPaperEvaluation(data.evaluation);
+                    setTimeout(() => {
+                        paperUploadStatus.innerHTML = '';
+                    }, 3000);
+                }
+            })
+            .catch(error => {
+                paperUploadStatus.innerHTML = `<div class="alert alert-danger">评分失败：${error.message}</div>`;
+                paperEvaluationResult.innerHTML = '';
+            });
+        }
+        
+        // 检测文件是否可能是论文
+        function isPossibleThesisFile(file) {
+            // 检查文件扩展名
+            const validExtensions = ['pdf', 'docx', 'doc', 'txt'];
+            const extension = file.name.split('.').pop().toLowerCase();
+            
+            // 检查文件名是否包含论文相关关键词
+            const thesisKeywords = ['论文', '设计', '毕设', '毕业论文', '毕业设计', 'dissertation', 'thesis'];
+            const fileName = file.name.toLowerCase();
+            
+            return validExtensions.includes(extension) && thesisKeywords.some(keyword => fileName.includes(keyword));
+        }
+        
+        // 显示论文评分选项
+        function showThesisEvaluationOption(file) {
+            currentUploadedFile = file;
+            paperEvaluationSection.style.display = 'block';
+        }
+        
+        // 隐藏论文评分选项
+        function hideThesisEvaluationOption() {
+            currentUploadedFile = null;
+            paperEvaluationSection.style.display = 'none';
+        }
+        
+        // 开始评分按钮事件
+        evaluatePaperBtn.addEventListener('click', function() {
+            if (currentUploadedFile) {
+                hideThesisEvaluationOption();
+                uploadPaperForEvaluation(currentUploadedFile);
+            }
+        });
+        
+        // 取消评分按钮事件
+        cancelEvaluateBtn.addEventListener('click', function() {
+            hideThesisEvaluationOption();
+        });
+        
+        // 手动评分按钮事件
+        manualEvaluateBtn.addEventListener('click', function() {
+            const file = fileInput.files[0];
+            if (!file) {
+                alert('请先选择一个文件上传');
+                return;
+            }
+            
+            // 检查文件扩展名是否支持评分
+            const validExtensions = [
+                // 文档格式
+                'pdf', 'docx', 'doc', 'txt',
+                // 图片格式
+                'jpg', 'jpeg', 'png', 'gif', 'bmp',
+                // 语音格式
+                'mp3', 'wav', 'ogg', 'flac', 'aac',
+                // 视频格式
+                'mp4', 'avi', 'mov', 'wmv', 'flv'
+            ];
+            const extension = file.name.split('.').pop().toLowerCase();
+            
+            if (!validExtensions.includes(extension)) {
+                alert('目前支持PDF、DOCX、DOC、TXT文档，JPG、PNG、GIF、BMP图片，MP3、WAV、OGG、FLAC、AAC音频，MP4、AVI、MOV、WMV、FLV视频进行评分');
+                return;
+            }
+            
+            // 开始评分
+            uploadPaperForEvaluation(file);
+        });
+        
+        // 显示评分结果
+        function displayPaperEvaluation(evaluation) {
+            // 添加调试信息
+            console.log('Received evaluation data:', evaluation);
+            
+            // 判断是任务书评分还是论文评分
+            let isTaskBookEvaluation = false;
+            if (evaluation.category_scores && Object.keys(evaluation.category_scores).length > 0) {
+                // 检查是否包含任务书关键词
+                const taskBookKeys = ['课题基本信息明确性', '核心研究/设计内容', '任务具体要求', '进度安排', '预期成果/交付物'];
+                isTaskBookEvaluation = Object.keys(evaluation.category_scores).some(key => 
+                    taskBookKeys.some(taskKey => key.includes(taskKey))
+                );
+            }
+            
+            // 如果没有category_scores，尝试从评语中判断文档类型
+            if (!evaluation.category_scores && evaluation.comment) {
+                const taskBookCommentKeys = ['任务书', '课题基本信息', '核心研究/设计内容', '任务具体要求'];
+                const paperCommentKeys = ['论文', '摘要', '引言', '文献综述', '研究方法', '实验结果'];
+                
+                const hasTaskBookKeys = taskBookCommentKeys.some(key => evaluation.comment.includes(key));
+                const hasPaperKeys = paperCommentKeys.some(key => evaluation.comment.includes(key));
+                
+                if (hasTaskBookKeys && !hasPaperKeys) {
+                    isTaskBookEvaluation = true;
+                } else if (!hasTaskBookKeys && hasPaperKeys) {
+                    isTaskBookEvaluation = false;
+                } else if (hasTaskBookKeys && hasPaperKeys) {
+                    // 如果同时包含两种关键词，优先判断为任务书
+                    isTaskBookEvaluation = true;
+                } else {
+                    // 如果都不包含，默认判断为论文
+                    isTaskBookEvaluation = false;
+                }
+            }
+            
+            const evaluationType = isTaskBookEvaluation ? '任务书' : '论文';
+            const totalScoreMax = 100; // 两种评分标准总分都是100分
+            
+            // 添加调试信息
+            console.log('Evaluation type determined:', evaluationType);
+            console.log('Is task book evaluation:', isTaskBookEvaluation);
+            
+            // 获取各模块满分的函数
+            function getMaxScoreForCategory(category, isTaskBook) {
+                // 根据模块名称返回对应的满分
+                const categoryLower = category.toLowerCase();
+                
+                if (isTaskBook) {
+                    // 任务书评分标准
+                    if (categoryLower.includes('课题基本信息明确性') || 
+                        categoryLower.includes('进度安排') || 
+                        categoryLower.includes('预期成果/交付物')) {
+                        return 15;
+                    } else if (categoryLower.includes('核心研究/设计内容') || 
+                               categoryLower.includes('任务具体要求')) {
+                        return 25;
+                    } else {
+                        return 10;
+                    }
+                } else {
+                    // 论文评分标准
+                    if (categoryLower.includes('学术价值与创新性')) {
+                        return 30;
+                    } else if (categoryLower.includes('理论基础与文献综述')) {
+                        return 25;
+                    } else if (categoryLower.includes('研究方法')) {
+                        return 20;
+                    } else if (categoryLower.includes('研究结果与分析')) {
+                        return 15;
+                    } else if (categoryLower.includes('论文结构与表达')) {
+                        return 10;
+                    } else {
+                        return 10;
+                    }
+                }
+            }
+            
+            // 计算总分逻辑：总分 = 各模块得分之和
+            let totalScore = 0;
+            let calculatedScore = 0;
+            
+            // 如果有category_scores，计算总分
+            if (evaluation.category_scores) {
+                // 计算各模块实际得分总和
+                const cleanedScores = {};
+                let actualScoresSum = 0;
+                
+                for (const [category, score] of Object.entries(evaluation.category_scores)) {
+                    let boundedScore = 0;
+                    try {
+                        // 尝试将得分转换为数字
+                        const numericScore = parseFloat(score);
+                        if (!isNaN(numericScore)) {
+                            // 对单个得分进行边界检查，确保在合理范围内（0-100分）
+                            boundedScore = Math.max(0, Math.min(100, numericScore));
+                            
+                            // 如果原始得分超出合理范围，记录警告
+                            if (numericScore !== boundedScore) {
+                                console.warn(`Score '${numericScore}' for category '${category}' is out of bounds, using '${boundedScore}' instead`);
+                            }
+                        } else {
+                            console.warn(`Invalid score '${score}' for category '${category}', using 0 instead`);
+                        }
+                    } catch (error) {
+                        console.warn(`Error parsing score '${score}' for category '${category}', using 0 instead:`, error);
+                    }
+                    
+                    // 保存清理后的得分
+                    cleanedScores[category] = boundedScore;
+                    
+                    // 累加实际得分
+                    actualScoresSum += boundedScore;
+                    
+                    // 输出调试信息
+                    console.log(`Category: ${category}, Score: ${boundedScore}`);
+                }
+                
+                // 计算总分：各模块得分之和
+                totalScore = actualScoresSum;
+                
+                console.log(`Actual scores sum: ${actualScoresSum}, Total score: ${totalScore}`);
+                
+                // 更新category_scores为清理后的版本
+                evaluation.category_scores = cleanedScores;
+                
+                // 确保总分保留两位小数，并且在合理范围内（0-100分）
+                calculatedScore = Math.max(0, Math.min(100, totalScore));
+                // 取消四舍五入，直接截断到两位小数
+                calculatedScore = Math.floor(calculatedScore * 100) / 100;
+                
+                // 使用计算的总分
+                evaluation.score = calculatedScore;
+                console.log(`Calculated total score (各模块得分之和): ${calculatedScore}`);
+                console.log(`Actual scores sum: ${actualScoresSum}`);
+                console.log(`Category scores:`, cleanedScores);
+                
+                // 更新评语中的总分使其与计算的总分一致
+                if (evaluation.comment) {
+                    // 检查评语中是否包含### 综合评分部分
+                    const comprehensiveScoreSection = evaluation.comment.match(/### 综合评分[\s\S]*?(?:###|$)/);
+                    
+                    if (comprehensiveScoreSection) {
+                        // 如果有综合评分部分，只更新该部分的总分
+                        const sectionText = comprehensiveScoreSection[0];
+                        let updatedSectionText = sectionText;
+                        let scoreUpdated = false;
+                        
+                        // 正则表达式匹配总分信息（例如：总分68分、**总分**: 68分、总分为68分、最终得分68分、总分=各模块得分之和、**总分 = 各模块得分之和**、**总分：XX分**等）
+                        const scorePattern = /(总分\s*[:：=]?\s*)([0-9]+)(\s*分?)/i;
+                        const boldScorePattern = /(\*\*总分\*\*\s*[:：=]?\s*)([0-9]+)(\s*分?\*?\*?)/i;
+                        const totalScorePattern = /(总分为\s*)([0-9]+)(\s*分?)/i;
+                        const finalScorePattern = /(最终得分\s*[:：=]?\s*)([0-9]+)(\s*分?)/i;
+                        
+                        // 更新所有匹配到的总分格式，而不是只更新第一种
+                        if (scorePattern.test(updatedSectionText)) {
+                            // 更新"总分XX分"格式
+                            updatedSectionText = updatedSectionText.replace(scorePattern, `$1${calculatedScore}$3`);
+                            scoreUpdated = true;
+                        }
+                        
+                        if (boldScorePattern.test(updatedSectionText)) {
+                            // 更新"**总分**: XX分"格式
+                            updatedSectionText = updatedSectionText.replace(boldScorePattern, `$1${calculatedScore}$3`);
+                            scoreUpdated = true;
+                        }
+                        
+                        if (totalScorePattern.test(updatedSectionText)) {
+                            // 更新"总分为XX分"格式
+                            updatedSectionText = updatedSectionText.replace(totalScorePattern, `$1${calculatedScore}$3`);
+                            scoreUpdated = true;
+                        }
+                        
+                        if (finalScorePattern.test(updatedSectionText)) {
+                            // 更新"最终得分XX分"格式
+                            updatedSectionText = updatedSectionText.replace(finalScorePattern, `$1${calculatedScore}$3`);
+                            scoreUpdated = true;
+                        }
+                        
+                        if (scoreUpdated) {
+                            // 替换原来的综合评分部分
+                            evaluation.comment = evaluation.comment.replace(sectionText, updatedSectionText);
+                            console.log(`Updated score in comprehensive evaluation section: ${calculatedScore}`);
+                        } else {
+                            // 如果综合评分部分没有总分信息，添加总分
+                            updatedSectionText = sectionText.replace(/### 综合评分/, `### 综合评分\n总分：${calculatedScore}分\n`);
+                            evaluation.comment = evaluation.comment.replace(sectionText, updatedSectionText);
+                            console.log(`Added score to comprehensive evaluation section: ${calculatedScore}`);
+                        }
+                    } else {
+                        // 如果评语中没有综合评分部分，添加综合评分和总分
+                        evaluation.comment = `### 综合评分\n总分：${calculatedScore}分\n\n${evaluation.comment}`;
+                        console.log(`Added comprehensive evaluation section with score: ${calculatedScore}`);
+                    }
+                }
+            } 
+            // 如果没有category_scores，尝试从评语中提取总分
+            else if (evaluation.comment) {
+                // 尝试从### 综合评分部分提取总分
+                const comprehensiveScoreSection = evaluation.comment.match(/### 综合评分[\s\S]*?(?:###|$)/);
+                
+                if (comprehensiveScoreSection) {
+                    // 从综合评分部分提取总分
+                    const scoreMatch = comprehensiveScoreSection[0].match(/总分\s*[:：=]?\s*([0-9]+)\s*分?|\*\*总分\*\*\s*[:：=]?\s*([0-9]+)\s*分?|总分为\s*([0-9]+)\s*分?|最终得分\s*[:：=]?\s*([0-9]+)\s*分?/i);
+                    if (scoreMatch) {
+                        // 提取匹配到的分数（可能在不同的捕获组中）
+                        const extractedScore = parseInt(scoreMatch[1] || scoreMatch[2] || scoreMatch[3] || scoreMatch[4]);
+                        // 确保提取的分数在合理范围内（0-100分）
+                        evaluation.score = Math.max(0, Math.min(100, extractedScore));
+                        console.log(`Using score from comprehensive evaluation section: ${evaluation.score}`);
+                    } else {
+                        // 如果无法提取分数，设置默认值为0
+                        evaluation.score = 0;
+                        console.log(`No score found in comprehensive evaluation section, using default 0`);
+                    }
+                } else {
+                    // 如果没有综合评分部分，尝试从整个评语中提取总分
+                    const scoreMatch = evaluation.comment.match(/总分\s*[:：=]?\s*([0-9]+)\s*分?|\*\*总分\*\*\s*[:：=]?\s*([0-9]+)\s*分?|总分为\s*([0-9]+)\s*分?|最终得分\s*[:：=]?\s*([0-9]+)\s*分?/i);
+                    if (scoreMatch) {
+                        // 提取匹配到的分数（可能在不同的捕获组中）
+                        const extractedScore = parseInt(scoreMatch[1] || scoreMatch[2] || scoreMatch[3] || scoreMatch[4]);
+                        // 确保提取的分数在合理范围内（0-100分）
+                        evaluation.score = Math.max(0, Math.min(100, extractedScore));
+                        console.log(`Using score from comment: ${evaluation.score}`);
+                    } else {
+                        // 如果无法提取分数，设置默认值为0
+                        evaluation.score = 0;
+                        console.log(`No score found in comment, using default 0`);
+                    }
+                }
+            } else {
+                // 如果没有category_scores和评语，设置默认值为0
+                evaluation.score = 0;
+                console.log(`No category scores or comment, using default 0`);
+            }
+            
+            // 最后再检查一次，如果有category_scores但没有score，才计算总分
+            // 否则使用已经计算的总分
+            if (evaluation.category_scores && (evaluation.score === undefined || evaluation.score === null)) {
+                // 计算总分：各模块得分之和
+                let totalScore = 0;
+                const cleanedScores = {};
+                
+                for (const [category, score] of Object.entries(evaluation.category_scores)) {
+                    let boundedScore = 0;
+                    try {
+                        // 尝试将得分转换为数字
+                        const numericScore = parseFloat(score);
+                        if (!isNaN(numericScore)) {
+                            // 对单个得分进行边界检查，确保在合理范围内（0-100分）
+                            boundedScore = Math.max(0, Math.min(100, numericScore));
+                        }
+                    } catch (error) {
+                        console.warn(`Error parsing score '${score}' for category '${category}', using 0 instead:`, error);
+                    }
+                    
+                    // 保存清理后的得分
+                    cleanedScores[category] = boundedScore;
+                    
+                    // 累加实际得分
+                    totalScore += boundedScore;
+                }
+                
+                // 确保总分保留两位小数，并且在合理范围内（0-100分）
+                const calculatedScore = Math.max(0, Math.min(100, totalScore));
+                // 取消四舍五入，直接截断到两位小数
+                const finalScore = Math.floor(calculatedScore * 100) / 100;
+                
+                // 使用计算的总分
+                evaluation.score = finalScore;
+                console.log(`Final check: Total score set to sum of module scores: ${finalScore}`);
+                
+                // 更新评语中的总分使其与计算的总分一致
+                if (evaluation.comment) {
+                    // 检查评语中是否包含### 综合评分部分
+                    const comprehensiveScoreSection = evaluation.comment.match(/### 综合评分[\s\S]*?(?:###|$)/);
+                    
+                    if (comprehensiveScoreSection) {
+                        // 如果有综合评分部分，只更新该部分的总分
+                        const sectionText = comprehensiveScoreSection[0];
+                        let updatedSectionText = sectionText;
+                        let scoreUpdated = false;
+                        
+                        // 正则表达式匹配总分信息（例如：总分68分、**总分**: 68分、总分为68分、最终得分68分、总分=各模块得分之和、**总分 = 各模块得分之和**、**总分：XX分**等）
+                        const scorePattern = /(总分\s*[:：=]?\s*)([0-9]+)(\s*分?)/i;
+                        const boldScorePattern = /(\*\*总分\*\*\s*[:：=]?\s*)([0-9]+)(\s*分?\*?\*?)/i;
+                        const totalScorePattern = /(总分为\s*)([0-9]+)(\s*分?)/i;
+                        const finalScorePattern = /(最终得分\s*[:：=]?\s*)([0-9]+)(\s*分?)/i;
+                        
+                        // 更新所有匹配到的总分格式，而不是只更新第一种
+                        if (scorePattern.test(updatedSectionText)) {
+                            // 更新"总分XX分"格式
+                            updatedSectionText = updatedSectionText.replace(scorePattern, `$1${finalScore}$3`);
+                            scoreUpdated = true;
+                        }
+                        
+                        if (boldScorePattern.test(updatedSectionText)) {
+                            // 更新"**总分**: XX分"格式
+                            updatedSectionText = updatedSectionText.replace(boldScorePattern, `$1${finalScore}$3`);
+                            scoreUpdated = true;
+                        }
+                        
+                        if (totalScorePattern.test(updatedSectionText)) {
+                            // 更新"总分为XX分"格式
+                            updatedSectionText = updatedSectionText.replace(totalScorePattern, `$1${finalScore}$3`);
+                            scoreUpdated = true;
+                        }
+                        
+                        if (finalScorePattern.test(updatedSectionText)) {
+                            // 更新"最终得分XX分"格式
+                            updatedSectionText = updatedSectionText.replace(finalScorePattern, `$1${finalScore}$3`);
+                            scoreUpdated = true;
+                        }
+                        
+                        if (scoreUpdated) {
+                            // 替换原来的综合评分部分
+                            evaluation.comment = evaluation.comment.replace(sectionText, updatedSectionText);
+                        } else {
+                            // 如果综合评分部分没有总分信息，添加总分
+                            updatedSectionText = sectionText.replace(/### 综合评分/, `### 综合评分\n总分：${finalScore}分\n`);
+                            evaluation.comment = evaluation.comment.replace(sectionText, updatedSectionText);
+                        }
+                    } else {
+                        // 如果评语中没有综合评分部分，添加综合评分和总分
+                        evaluation.comment = `### 综合评分\n总分：${finalScore}分\n\n${evaluation.comment}`;
+                    }
+                }
+            } else if (evaluation.category_scores) {
+                // 使用已经计算的总分
+                console.log(`Using calculated score: ${evaluation.score}`);
+            }
+            
+            // 确保总分是一个有效的数字，并进行类型检查
+            let finalScore = 0;
+            if (typeof evaluation.score === 'number') {
+                finalScore = evaluation.score;
+            } else if (typeof evaluation.score === 'string') {
+                finalScore = parseFloat(evaluation.score) || 0;
+            } else if (evaluation.score === null || evaluation.score === undefined) {
+                finalScore = 0;
+            } else {
+                finalScore = parseFloat(evaluation.score) || 0;
+            }
+            
+            // 四舍五入到整数，并确保在0-100范围内
+            let roundedFinalScore = Math.round(finalScore);
+            roundedFinalScore = Math.max(0, Math.min(100, roundedFinalScore));
+            
+            
+            // 创建评分结果的HTML结构
+            let resultHTML = '';
+            
+            // 添加卡片容器
+            resultHTML += '<div class="card border-success">';
+            
+            // 添加卡片头部
+            resultHTML += '<div class="card-header bg-success text-white">';
+            resultHTML += '<h6 class="mb-0">' + evaluationType + '评分结果</h6>';
+            resultHTML += '</div>';
+            
+            // 添加卡片内容
+            resultHTML += '<div class="card-body">';
+            
+            // 添加总分显示
+            resultHTML += '<div class="mb-3">';
+            resultHTML += '<div class="d-flex justify-content-between align-items-center">';
+            resultHTML += '<span class="fw-bold">总分：</span>';
+            resultHTML += '<span class="fs-2 fw-bold text-success">' + roundedFinalScore + '/' + totalScoreMax + '</span>';
+            resultHTML += '</div>';
+            resultHTML += '</div>';
+            
+            
+            // 不再显示各部分得分，仅显示总分和详细评语
+            // 以下是已删除的各部分得分显示代码
+            // if (evaluation.category_scores && Object.keys(evaluation.category_scores).length > 0) {
+            //     resultHTML += `
+            //         <div class="mb-4">
+            //             <div class="list-group">`;
+            
+            //     // 显示各模块得分
+            //     for (const [category, score] of Object.entries(evaluation.category_scores)) {
+            //         // 计算百分比得分（假设满分是该类别的权重）
+            //         let maxScore = 10; // 默认满分10分
+            //         
+            //         // 根据不同的评分标准设置对应的满分
+            //         if (category.includes('学术价值')) maxScore = 30;
+            //         else if (category.includes('理论基础')) maxScore = 25;
+            //         else if (category.includes('研究方法')) maxScore = 20;
+            //         else if (category.includes('研究结果')) maxScore = 15;
+            //         else if (category.includes('论文结构')) maxScore = 10;
+            //         // 任务书评分标准
+            //         else if (category.includes('课题基本信息明确性')) maxScore = 10;
+            //         else if (category.includes('研究背景与意义')) maxScore = 15;
+            //         else if (category.includes('核心研究/设计内容')) maxScore = 25;
+            //         else if (category.includes('研究方法与技术路线')) maxScore = 15;
+            //         else if (category.includes('任务具体要求')) maxScore = 15;
+            //         else if (category.includes('进度安排')) maxScore = 10;
+            //         else if (category.includes('预期成果/交付物')) maxScore = 10;
+            //         
+            //         // 防止除以零的情况
+            //         const percentage = maxScore > 0 ? (score / maxScore * 100).toFixed(1) : 0;
+            //         
+            //         resultHTML += `
+            //             <div class="list-group-item">
+            //                 <div class="d-flex justify-content-between align-items-center">
+            //                     <span>${category}：</span>
+            //                     <span class="text-primary">${score}/${maxScore} (${percentage}%)</span>
+            //                 </div>
+            //             </div>`;
+            //     }
+            //     
+            //     resultHTML += `
+            //     </div>
+            //     </div>`;
+            // }
+            
+            // 根据需求，不再显示各部分得分，仅保留总分和详细评语
+            // 但总分计算逻辑仍然保留，确保总分是逐项得分的总和
+            
+            // 显示评语
+            if (evaluation.comment) {
+                resultHTML += '<div>';
+                resultHTML += '<h6 class="mb-2">详细评语：</h6>';
+                resultHTML += '<div class="p-3 bg-light border rounded">';
+                resultHTML += evaluation.comment.replace(/\n/g, '<br>');
+                resultHTML += '</div>';
+                resultHTML += '</div>';
+            }
+            
+            // 关闭卡片内容和卡片容器
+            resultHTML += '</div>';
+            resultHTML += '</div>';
+            
+            
+            paperEvaluationResult.innerHTML = resultHTML;
+        }
+
+        function uploadFile() {
+            const file = fileInput.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            uploadStatus.innerHTML = `
+                <div class="alert alert-info">
+                    <span class="spinner"></span> 正在上传和处理文件...
+                </div>
+            `;
+            
+            fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    uploadStatus.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                } else {
+                    uploadStatus.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+                    setTimeout(() => {
+                        uploadStatus.innerHTML = '';
+                    }, 3000);
+                }
+            })
+            .catch(error => {
+                uploadStatus.innerHTML = `<div class="alert alert-danger">上传失败：${error.message}</div>`;
+            });
+        }
+        
+        // 聊天功能
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const modelSelect = document.getElementById('modelSelect');
+        
+        // 发送消息
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+            
+            // 添加用户消息到聊天界面
+            const userMessage = document.createElement('div');
+            userMessage.className = 'message user-message';
+            userMessage.innerHTML = message;
+            chatMessages.appendChild(userMessage);
+            
+            // 清空输入框
+            chatInput.value = '';
+            
+            // 滚动到底部
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // 添加加载中消息
+            const loadingMessage = document.createElement('div');
+            loadingMessage.className = 'message agent-message';
+            loadingMessage.innerHTML = '<span class="spinner"></span> 正在思考...';
+            chatMessages.appendChild(loadingMessage);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // 发送请求到后端
+            fetch('/api/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    query: message,
+                    model: modelSelect.value
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // 移除加载中消息
+                chatMessages.removeChild(loadingMessage);
+                
+                if (data.error) {
+                    const errorMessage = document.createElement('div');
+                    errorMessage.className = 'message agent-message';
+                    errorMessage.innerHTML = `<span class="text-danger">${data.error}</span>`;
+                    chatMessages.appendChild(errorMessage);
+                } else {
+                    // 添加代理消息到聊天界面
+                    const agentMessage = document.createElement('div');
+                    agentMessage.className = 'message agent-message';
+                    agentMessage.innerHTML = data.response;
+                    chatMessages.appendChild(agentMessage);
+                    
+                    // 如果有上下文，显示上下文
+                    if (data.context) {
+                        const contextBox = document.createElement('div');
+                        contextBox.className = 'context-box';
+                        
+                        // 使用横排格式显示参考文档
+                        // 处理换行符，确保文本正确显示
+                        const formattedContext = data.context.replace(/\n/g, '<br>');
+                        contextBox.innerHTML = `
+                            <h6 style="margin-bottom: 0.5rem; color: #333;">参考文档：</h6>
+                            <div style="
+                                background-color: #f8f9fa;
+                                border: 1px solid #e9ecef;
+                                border-radius: 0.375rem;
+                                padding: 1rem;
+                                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+                                font-size: 0.875rem;
+                                line-height: 1.8;
+                                max-height: 300px;
+                                overflow-y: auto;
+                                text-align: left;       /* 确保文本左对齐 */
+                                direction: ltr;         /* 从左到右的文本方向 */
+                                word-break: break-all;  /* 确保长文本能够换行 */
+                            ">${formattedContext}</div>
+                        `;
+                        
+                        chatMessages.appendChild(contextBox);
+                    }
+                }
+                
+                // 滚动到底部
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            })
+            .catch(error => {
+                // 移除加载中消息
+                chatMessages.removeChild(loadingMessage);
+                
+                const errorMessage = document.createElement('div');
+                errorMessage.className = 'message agent-message';
+                errorMessage.innerHTML = `<span class="text-danger">发生错误：${error.message}</span>`;
+                chatMessages.appendChild(errorMessage);
+                
+                // 滚动到底部
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            });
+        }
+        
+        // 发送按钮点击事件
+        sendBtn.addEventListener('click', sendMessage);
+        
+        // 回车键发送消息
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        // 获取可用模型
+        function loadModels() {
+            fetch('/api/models')
+            .then(response => response.json())
+            .then(data => {
+                if (data.models && data.models.length > 0) {
+                    const modelSelect = document.getElementById('modelSelect');
+                    modelSelect.innerHTML = '';
+                    data.models.forEach(model => {
+                        const option = document.createElement('option');
+                        option.value = model;
+                        option.textContent = model;
+                        modelSelect.appendChild(option);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error loading models:', error);
+            });
+        }
+        
+        // 获取已上传文档列表
+        function loadDocuments() {
+            fetch('/api/documents')
+            .then(response => response.json())
+            .then(data => {
+                const documentList = document.getElementById('documentList');
+                documentList.innerHTML = '';
+                
+                if (data.documents && data.documents.length > 0) {
+                    data.documents.forEach(doc => {
+                        const listItem = document.createElement('div');
+                        listItem.className = 'list-group-item d-flex justify-content-between align-items-center';
+                        listItem.innerHTML = `
+                            <div>
+                                <i class="fa fa-file-${getDocumentIcon(doc.extension)} mr-2"></i>
+                                <span>${doc.filename}</span>
+                                <small class="text-muted ml-2">${formatFileSize(doc.size)}</small>
+                            </div>
+                            <button class="btn btn-danger btn-sm delete-document" data-filename="${doc.filename}">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        `;
+                        documentList.appendChild(listItem);
+                    });
+                    
+                    // 添加删除按钮事件监听
+                    document.querySelectorAll('.delete-document').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const filename = this.getAttribute('data-filename');
+                            deleteDocument(filename);
+                        });
+                    });
+                } else {
+                    documentList.innerHTML = '<div class="text-center text-muted py-3">暂无上传的文档</div>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading documents:', error);
+            });
+        }
+        
+        // 获取文档图标
+        function getDocumentIcon(extension) {
+            const icons = {
+                // 文档类型
+                'pdf': 'pdf-o',
+                'docx': 'word-o',
+                'doc': 'word-o',
+                'txt': 'text-o',
+                'xls': 'excel-o',
+                'xlsx': 'excel-o',
+                // 图像类型
+                'jpg': 'image-o',
+                'jpeg': 'image-o',
+                'png': 'image-o',
+                'gif': 'image-o',
+                'bmp': 'image-o',
+                // 音频类型
+                'mp3': 'audio-o',
+                'wav': 'audio-o',
+                'ogg': 'audio-o',
+                'flac': 'audio-o',
+                'aac': 'audio-o',
+                // 视频类型
+                'mp4': 'video-o',
+                'avi': 'video-o',
+                'mov': 'video-o',
+                'wmv': 'video-o',
+                'flv': 'video-o'
+            };
+            return icons[extension.toLowerCase()] || 'file-o';
+        }
+        
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // 删除文档
+        function deleteDocument(filename) {
+            if (confirm(`确定要删除文档 "${filename}" 吗？此操作不可恢复。`)) {
+                fetch(`/api/documents/${encodeURIComponent(filename)}`, {    
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message || '文档删除成功！');
+                        loadDocuments(); // 重新加载文档列表
+                    } else if (data.error) {
+                        alert('删除失败：' + data.error);
+                    } else {
+                        alert('删除失败：未知错误');
+                    }
+                })
+                .catch(error => {
+                    alert('删除失败：' + error.message);
+                });
+            }
+        }
+        
+        // 文件上传成功后重新加载文档列表
+        function uploadFile() {
+            const file = fileInput.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            uploadStatus.innerHTML = `
+                <div class="alert alert-info">
+                    <span class="spinner"></span> 正在上传和处理文件...
+                </div>
+            `;
+            
+            fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    uploadStatus.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                    hideThesisEvaluationOption();
+                } else {
+                    uploadStatus.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+                    setTimeout(() => {
+                        uploadStatus.innerHTML = '';
+                    }, 3000);
+                    loadDocuments(); // 上传成功后重新加载文档列表
+                    
+                    // 检查是否为论文文件，如果是则显示评分选项
+                    if (isPossibleThesisFile(file)) {
+                        showThesisEvaluationOption(file);
+                    } else {
+                        hideThesisEvaluationOption();
+                    }
+                }
+            })
+            .catch(error => {
+                uploadStatus.innerHTML = `<div class="alert alert-danger">上传失败：${error.message}</div>`;
+                hideThesisEvaluationOption();
+            });
+        }
+        
+        // 页面加载时获取可用模型和文档列表
+        window.addEventListener('load', () => {
+            loadModels();
+            loadDocuments();
+        });
+    </script>
+</body>
+</html>

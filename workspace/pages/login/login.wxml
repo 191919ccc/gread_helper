@@ -1,0 +1,25 @@
+<view class="page">
+  <view class="hero-bg"></view>
+
+  <view class="login-card">
+    <view class="brand">
+      <text class="brand-icon">🎓</text>
+      <text class="brand-title">毕设助手</text>
+      <text class="brand-sub">让毕设规划更简单</text>
+    </view>
+
+    <view class="form-group">
+      <input class="input" placeholder="请输入账号" model:value="{{userAccount}}" />
+    </view>
+    <view class="form-group">
+      <input class="input" password placeholder="请输入密码" model:value="{{userPassword}}" />
+    </view>
+
+    <button class="login-btn" type="primary" bindtap="handleLogin" loading="{{isLoading}}">登录</button>
+
+    <view class="helper-row">
+      <text class="helper-text">还没有账号？</text>
+      <text class="link" bindtap="navigateToRegister">立即注册</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,70 @@
+<!-- login.wxml -->
+<view class="page">
+
+<!-- 顶部装饰波浪区域 -->
+<view class="hero">
+  <view class="hero-deco deco1"></view>
+  <view class="hero-deco deco2"></view>
+  <view class="hero-inner">
+    <view class="logo-wrap">
+      <text class="logo-icon">🎓</text>
+    </view>
+    <text class="hero-title">毕设助手</text>
+    <text class="hero-sub">智能引导 · 轻松完成毕业设计</text>
+  </view>
+</view>
+
+<!-- 登录表单卡片 -->
+<view class="form-card card">
+
+  <text class="form-title">欢迎登录</text>
+
+  <!-- 账号 -->
+  <view class="form-field">
+    <text class="form-field-label">账号</text>
+    <view class="input-row">
+      <text class="field-icon">👤</text>
+      <input
+        class="form-field-input"
+        placeholder="请输入账号"
+        placeholder-class="input-placeholder"
+        model:value="{{userAccount}}"
+        maxlength="20"
+      />
+    </view>
+  </view>
+
+  <!-- 密码 -->
+  <view class="form-field">
+    <text class="form-field-label">密码</text>
+    <view class="input-row">
+      <text class="field-icon">🔒</text>
+      <input
+        class="form-field-input"
+        placeholder="请输入密码"
+        placeholder-class="input-placeholder"
+        model:value="{{userPassword}}"
+        password
+      />
+    </view>
+  </view>
+
+  <!-- 登录按钮 -->
+  <button
+    class="btn-main"
+    bindtap="handleLogin"
+    loading="{{isLoading}}"
+    disabled="{{isLoading}}"
+  >
+    {{isLoading ? '登录中...' : '登 录'}}
+  </button>
+
+  <!-- 注册链接 -->
+  <view class="footer-link">
+    <text class="footer-text">还没有账号？</text>
+    <text class="link-text" bindtap="navigateToRegister">立即注册</text>
+  </view>
+
+</view>
+
+</view>

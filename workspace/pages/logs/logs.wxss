@@ -1,0 +1,142 @@
+/* login.wxss */
+
+.page {
+  min-height: 100vh;
+  background: #eef2ff;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- Hero 区域 ---- */
+.hero {
+  position: relative;
+  height: 480rpx;
+  background: linear-gradient(145deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-deco {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.deco1 {
+  width: 500rpx;
+  height: 500rpx;
+  top: -200rpx;
+  right: -150rpx;
+}
+
+.deco2 {
+  width: 300rpx;
+  height: 300rpx;
+  bottom: -100rpx;
+  left: -80rpx;
+}
+
+.hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 1;
+}
+
+.logo-wrap {
+  width: 120rpx;
+  height: 120rpx;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.3);
+}
+
+.logo-icon {
+  font-size: 56rpx;
+}
+
+.hero-title {
+  font-size: 52rpx;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 6rpx;
+  margin-bottom: 12rpx;
+}
+
+.hero-sub {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.75);
+  letter-spacing: 2rpx;
+}
+
+/* ---- 表单卡片 ---- */
+.form-card {
+  margin: -60rpx 32rpx 0;
+  padding: 48rpx 40rpx 40rpx;
+  flex: 1;
+}
+
+.form-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 40rpx;
+  letter-spacing: 2rpx;
+}
+
+/* ---- 输入行 ---- */
+.input-row {
+  display: flex;
+  align-items: center;
+}
+
+.field-icon {
+  font-size: 32rpx;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.form-field-input {
+  flex: 1;
+  font-size: 30rpx;
+  color: #1e293b;
+  background: transparent;
+  border: none;
+  height: 56rpx;
+}
+
+.input-placeholder {
+  color: #cbd5e1;
+}
+
+/* ---- 登录按钮 ---- */
+.btn-main {
+  margin-top: 16rpx;
+}
+
+/* ---- 底部链接 ---- */
+.footer-link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 32rpx;
+}
+
+.footer-text {
+  font-size: 26rpx;
+  color: #94a3b8;
+}
+
+.link-text {
+  font-size: 26rpx;
+  color: #2563eb;
+  font-weight: 600;
+  margin-left: 8rpx;
+}
